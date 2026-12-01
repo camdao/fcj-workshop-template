@@ -10,7 +10,7 @@ pre: " <b> 5.1. </b> "
 
 **NeonFoodMap** là nền tảng du lịch số tự động cho **Phố ẩm thực Vĩnh Khánh, Quận 4, TP.HCM**. Ứng dụng giúp du khách khám phá điểm ẩm thực và văn hóa qua bản đồ tương tác, thông tin POI, nội dung đa phương tiện và hướng dẫn âm thanh, truy cập qua vị trí hoặc mã QR.
 
-**Repository:** [github.com/HaoWasabi/NeonFoodmap](https://github.com/HaoWasabi/NeonFoodmap)
+**Repository:** [github.com/camdao/NeonFoodmap](https://github.com/camdao/NeonFoodmap)
 
 **Người dùng:**
 - **Du khách**: Tìm kiếm điểm đến và nghe hướng dẫn âm thanh
@@ -67,7 +67,7 @@ NeonFoodMap giải quyết các thách thức này thông qua kiến trúc cloud
 
 ## 3. Tổng quan kiến trúc
 
-![Kiến trúc tổng thể nền tảng trên AWS](images/platform_architecture.jpg)
+![Kiến trúc tổng thể nền tảng trên AWS](/images/platform_architecture.jpg)
 
 Hệ thống sử dụng một ECS Cluster gồm hai dịch vụ:
 
