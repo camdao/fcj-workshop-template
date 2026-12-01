@@ -55,7 +55,7 @@ Thực tập tập trung vào việc xây dựng **Ứng dụng Web Cloud-Native
 
 ## Dự án Capstone
 
-Trong suốt thời gian thực tập, công việc tập trung vào xây dựng **Ứng dụng Web Microservices Cloud-Native** minh họa:
+Trong suốt thời gian thực tập, công việc tập trung vào xây dựng **Ứng dụng Web** minh họa:
 
 - **Frontend**: Website tĩnh (React/Vue) host trên S3 với CloudFront CDN
 - **Backend**: Microservices được container hóa chạy trên Amazon ECS
