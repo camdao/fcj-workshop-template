@@ -55,7 +55,7 @@ The internship focuses on building a **Cloud-Native Web Application** using AWS 
 
 ## Capstone Project
 
-Throughout the internship, work focuses on building a **Cloud-Native Microservices Web Application** that demonstrates:
+Throughout the internship, work focuses on building a **Web Application** that demonstrates:
 
 - **Frontend**: Static website (React/Vue) hosted on S3 with CloudFront CDN
 - **Backend**: Containerized microservices running on Amazon ECS
