@@ -8,41 +8,49 @@ pre : " <b> 5.4.8. </b> "
 
 After completing this section, the system will meet the following requirements:
 
-- Successfully create an ECS Cluster using **AWS Fargate**
-- Configure ECS Service using Subnets across **2 Availability Zones (AZ1, AZ2)** for high availability
-- Create Task Definition for Backend with CPU **256** and RAM **512 MB**
-- Configure CloudWatch Logs for Container
-- Set up environment variables and Secrets for the application
-- Configure IAM Task Execution Role to allow ECS to pull Docker Images from Amazon ECR and write logs to CloudWatch
-- Verify that Tasks start and run correctly
+- Successfully create an ECS Cluster using **AWS Fargate**.
+- Configure the ECS Service to use Subnets across **2 Availability Zones (AZ1, AZ2)** to improve availability.
+- Create Task Definitions for Backend and Frontend with **256** CPU and **512 MB** RAM.
+- Configure CloudWatch Logs for containers.
+- Set up environment variables and Secrets for the application.
+- Configure an IAM Task Execution Role that allows ECS to pull Docker Images from Amazon ECR and write logs to CloudWatch.
+- Verify that tasks start and run correctly.
 
 ---
 
-### Implementation Steps
+### Steps
 
-#### Step 1. Create ECS Cluster using AWS Fargate
+#### Step 1. Create an ECS Cluster using AWS Fargate
 
-1. Access **AWS Management Console**
-2. Search for and select **Amazon ECS** service
-3. In the left menu, select **Clusters**
-4. Click **Create cluster**
-5. For **Cluster name**, enter:
+1. Go to the **AWS Management Console**.
+
+2. Search for and select **Amazon ECS**.
+
+3. In the left menu, select **Clusters**.
+
+4. Click **Create cluster**.
+
+5. In the **Cluster name** field, enter:
 
 ```text
 neonfoodmap-cluster
 ```
 
-6. In the **Infrastructure** section, select:
+6. Under **Infrastructure**, select:
 
 ```text
 AWS Fargate (serverless)
 ```
 
-7. Review cluster configuration
-8. Click **Create** to create the Cluster
-9. After successful creation, the Cluster will appear in the list
+7. Review the cluster configuration.
 
-> **Note:** ECS Cluster is a logical resource and is not directly assigned to AZ1 or AZ2. Multi-Availability Zone deployment is configured when creating the ECS Service by selecting Subnets from AZ1 and AZ2.
+8. Click **Create** to create the cluster.
+
+9. Once created successfully, the cluster will appear in the cluster list.
+
+> **Note:** An ECS Cluster is a logical resource and is not directly assigned to AZ1 or AZ2. Multi-AZ deployment is configured at the ECS Service level by selecting Subnets that belong to both AZ1 and AZ2.
+
+---
 
 ![](/images/5-Workshop/5.4-Neon-Deployment/image010.png)
 ![](/images/5-Workshop/5.4-Neon-Deployment/image011.png)
@@ -51,27 +59,27 @@ AWS Fargate (serverless)
 ![](/images/5-Workshop/5.4-Neon-Deployment/image014.png)
 ![](/images/5-Workshop/5.4-Neon-Deployment/image015.png)
 
----
+#### Step 2. Create a Task Definition for Backend with CPU 256 and RAM 512 MB
 
-#### Step 2. Create Task Definition for Backend with CPU 256 and RAM 512 MB
+A Task Definition defines how ECS launches the Backend Container, including the Docker Image, CPU, RAM, Port, Environment Variables, and Log Configuration.
 
-Task Definition specifies how ECS launches the Backend Container, including Docker Image, CPU, RAM, Port, Environment Variables, and Log Configuration.
+1. In Amazon ECS, select **Task definitions**.
 
-1. In Amazon ECS, select **Task definitions**
-2. Click **Create new task definition**
-3. Enter Task Definition name:
+2. Click **Create new task definition**.
+
+3. Enter the Task Definition name:
 
 ```text
 neonfoodmap-backend
 ```
 
-4. In **Infrastructure requirements**, select:
+4. Under **Infrastructure requirements**, select:
 
 ```text
 AWS Fargate
 ```
 
-5. Configure resources:
+5. Configure the resource allocation:
 
 ```text
 CPU: 0.25 vCPU
@@ -85,68 +93,73 @@ CPU: 256
 RAM: 512 MiB
 ```
 
-6. For **Task execution role**, select the IAM Role for ECS Task Execution:
+6. Under **Task execution role**, select the IAM Role for ECS Task Execution.
+
+Example:
 
 ```text
-NeonFoodmap-TaskExecution-Role
+NeonFoodmap-ECS-TaskExecution-Role
 ```
 
-7. For **Task role**, select the IAM Role that allows container to access AWS services:
+7. Under the **Container** section, click **Add container**.
 
-```text
-NeonFoodmap-ECS-Backend-Role
-```
-
-8. In the **Container** section, click **Add container**
-9. Enter Container name:
+8. Enter the container name:
 
 ```text
 backend
 ```
 
-10. For **Image URI**, enter the Backend Docker Image stored in Amazon ECR:
+9. In the **Image URI** field, enter the Backend Docker Image URI stored on Amazon ECR.
+
+Example:
 
 ```text
-<AWS_ACCOUNT_ID>.dkr.ecr.ap-southeast-1.amazonaws.com/neonfoodmap-backend:latest
+<AWS_ACCOUNT_ID>.dkr.ecr.<AWS_REGION>.amazonaws.com/<BACKEND_REPOSITORY>:latest
 ```
 
-11. Configure **Port mapping**:
+10. Configure **Port mapping** based on the port used by the Backend Container.
+
+Example:
 
 ```text
 Container port: 8000
 Protocol: TCP
-App protocol: HTTP
 ```
 
-12. Configure **Environment variables** required for the application:
+11. Configure the **Environment variables** required for the application.
+
+Example:
 
 ```text
-DJANGO_SETTINGS_MODULE=config.settings
-DEBUG=False
-ALLOWED_HOSTS=<DOMAIN>
-AWS_REGION=ap-southeast-1
-AWS_STORAGE_BUCKET_NAME=<S3_BUCKET_NAME>
+DJANGO_SETTINGS_MODULE
+DEBUG
+ALLOWED_HOSTS
+AWS_REGION
 ```
 
-13. Configure **Secrets** for sensitive information:
+12. For sensitive information such as RDS connection details or API Keys, configure them via **Secrets** rather than hardcoding values directly into the Task Definition.
+
+13. Configure container logging using **Amazon CloudWatch Logs**.
+
+Log Group:
 
 ```text
-DB_HOST: <RDS_ENDPOINT>
-DB_NAME: <DATABASE_NAME>
-DB_USER: <DATABASE_USER>
-DB_PASSWORD: ValueFrom AWS Secrets Manager
+/ecs/neonfoodmap-backend
 ```
 
-14. Configure Container Logs using **Amazon CloudWatch Logs**:
+14. Review the following before creating:
 
-```text
-Log driver: awslogs
-Log Group: /ecs/neonfoodmap-backend
-Region: ap-southeast-1
-Stream prefix: ecs
-```
+- Docker Image.
+- CPU and RAM.
+- Container Port.
+- Environment Variables.
+- Secrets.
+- Task Execution Role.
+- CloudWatch Log Group.
 
-15. Review configuration and click **Create**
+15. Click **Create** to create the Task Definition.
+
+---
 
 ![](/images/5-Workshop/5.4-Neon-Deployment/image016.png)
 ![](/images/5-Workshop/5.4-Neon-Deployment/image017.png)
@@ -158,113 +171,253 @@ Stream prefix: ecs
 ![](/images/5-Workshop/5.4-Neon-Deployment/image023.png)
 ![](/images/5-Workshop/5.4-Neon-Deployment/image024.png)
 
+#### Step 3. Create a Task Definition for Frontend with CPU 256 and RAM 512 MB
+
+Follow the same steps as the Backend, but use the Frontend Docker Image instead.
+
+1. Navigate to:
+
+**Amazon ECS → Task definitions → Create new task definition**.
+
+2. Enter the Task Definition name:
+
+```text
+neonfoodmap-frontend
+```
+
+3. Select:
+
+```text
+AWS Fargate
+```
+
+4. Configure the resource allocation:
+
+```text
+CPU: 0.25 vCPU
+Memory: 0.5 GB
+```
+
+5. Select the **Task execution role**:
+
+```text
+NeonFoodmap-ECS-TaskExecution-Role
+```
+
+6. Click **Add container**.
+
+7. Enter the container name:
+
+```text
+frontend
+```
+
+8. Enter the Frontend Docker Image URI from Amazon ECR.
+
+Example:
+
+```text
+<AWS_ACCOUNT_ID>.dkr.ecr.<AWS_REGION>.amazonaws.com/<FRONTEND_REPOSITORY>:latest
+```
+
+9. Configure Port Mapping based on the port used by the Frontend Container.
+
+Example:
+
+```text
+Container port: 80
+Protocol: TCP
+```
+
+10. Configure the required Environment Variables for the Frontend.
+
+11. Configure CloudWatch Logs with the Log Group:
+
+```text
+/ecs/neonfoodmap-frontend
+```
+
+12. Review the configuration and click **Create**.
+
+![alt text](/images/5-Workshop/5.4-Neon-Deployment/image054.png)
+
+![alt text](/images/5-Workshop/5.4-Neon-Deployment/image055.png)
+
+![alt text](/images/5-Workshop/5.4-Neon-Deployment/image056.png)
+
 ---
 
-#### Step 3. Configure CloudWatch Log Group for Backend
+#### Step 4. Configure CloudWatch Log Groups for Backend and Frontend
 
-CloudWatch Logs centralize logs from the Backend Container for monitoring and troubleshooting.
+CloudWatch Logs centralizes logs from ECS Containers, supporting activity monitoring and troubleshooting.
 
-1. Access **Amazon CloudWatch** service
-2. Select **Logs → Log groups**
-3. Click **Create log group**
-4. Create Log Group for Backend:
+1. Go to the **Amazon CloudWatch** service.
+
+2. Select **Logs → Log groups**.
+
+3. Click **Create log group**.
+
+4. Create the Log Group for Backend:
 
 ```text
 /ecs/neonfoodmap-backend
 ```
 
-5. Click **Create**
-6. Verify the Log Group appears
-7. Confirm the Log Group name in Task Definition matches the created Log Group
+5. Click **Create**.
 
-> When ECS Task starts, container logs will be sent to the Log Group through the `awslogs` configuration.
+6. Create the Log Group for Frontend:
+
+```text
+/ecs/neonfoodmap-frontend
+```
+
+7. Verify that both Log Groups appear in the list.
+
+8. Confirm the Log Group names in the Task Definition match the ones created above.
+
+| Container | CloudWatch Log Group |
+|-----------|----------------------|
+| Backend | `/ecs/neonfoodmap-backend` |
+| Frontend | `/ecs/neonfoodmap-frontend` |
+
+> When an ECS Task starts, container logs will be forwarded to the corresponding Log Group via the `awslogs` configuration.
 
 ---
 
-#### Step 4. Configure Environment Variables and Secrets
+#### Step 5. Set up Environment Variables and Secrets for RDS and API Keys
 
-##### 4.1. Environment Variables Configuration
+Application configuration is divided into two groups: **Environment Variables** and **Secrets**.
 
-In the Backend Task Definition, configure non-sensitive variables:
+##### 5.1. Configure Environment Variables
+
+In the Backend Task Definition, under the **Environment variables** section, add configuration variables that do not contain sensitive information.
+
+Example:
 
 ```text
 DJANGO_SETTINGS_MODULE=config.settings
 DEBUG=False
-ALLOWED_HOSTS=api.neonfoodmap.example.com
-AWS_REGION=ap-southeast-1
-AWS_STORAGE_BUCKET_NAME=neonfoodmap-media
+ALLOWED_HOSTS=<DOMAIN>
+AWS_REGION=<AWS_REGION>
 ```
 
-##### 4.2. Secrets Configuration for RDS
+Replace these values with the actual values for your deployment environment.
 
-Sensitive database connection information is stored in **AWS Secrets Manager**:
+##### 5.2. Configure RDS Connection Details
 
-1. Open the **Secrets** section of the Backend Container
-2. Click **Add secret**
-3. Configure:
+Database connection details may include:
+
+```text
+DB_HOST
+DB_NAME
+DB_USER
+DB_PASSWORD
+DB_PORT
+```
+
+Sensitive values such as `DB_PASSWORD` should be stored in **AWS Secrets Manager**.
+
+In the Task Definition:
+
+1. Open the **Secrets** section of the Backend Container.
+
+2. Click **Add secret**.
+
+3. Enter the name of the Environment Variable used by the application.
+
+4. Select the corresponding Secret from **AWS Secrets Manager**.
+
+Example:
 
 ```text
 Name: DB_PASSWORD
-ValueFrom: arn:aws:secretsmanager:ap-southeast-1:<ACCOUNT_ID>:secret:rds-credentials
+ValueFrom: <RDS Database Secret>
 ```
 
-##### 4.3. API Keys Configuration
+##### 5.3. Configure API Keys
 
-For external service API Keys:
+For API Keys or credentials for external services, follow the same approach:
 
 ```text
-Name: GOOGLE_TTS_API_KEY
-ValueFrom: arn:aws:secretsmanager:ap-southeast-1:<ACCOUNT_ID>:secret:google-tts-key
+Name: API_KEY
+ValueFrom: <API Key Secret>
 ```
 
-> The Task needs permission to access Secrets from AWS Secrets Manager through the Task Execution Role.
+5. Review all declared environment variables and Secrets.
+
+6. Do not hardcode RDS passwords or API Keys in source code, Dockerfiles, or any configuration files committed to Git.
+
+> The task must be granted appropriate permissions to access Secrets from AWS Secrets Manager.
 
 ---
 
-#### Step 5. Configure Task Execution Role
+#### Step 6. Create a Task Execution Role with ECR Access
 
-Task Execution Role allows ECS to perform necessary operations during Task startup.
+The Task Execution Role allows ECS to perform the necessary operations when launching a Task.
 
-1. Access **AWS Console → IAM**
-2. Select **Roles**
-3. Find Role:
+1. Go to **AWS Console → IAM**.
+
+2. Select **Roles**.
+
+3. Find the Role:
 
 ```text
-NeonFoodmap-TaskExecution-Role
+NeonFoodmap-ECS-TaskExecution-Role
 ```
 
-4. Verify the Role has permissions to:
-   - Pull Docker Images from Amazon ECR
-   - Write Container Logs to CloudWatch Logs
-   - Access Secrets from AWS Secrets Manager
+![alt text](/images/5-Workshop/5.4-Neon-Deployment/image057.png)
 
-5. Required managed policies:
-   - `AmazonECSTaskExecutionRolePolicy`
-   - Custom policy for Secrets Manager (if using Secrets)
+4. Open the Role and select the **Permissions** tab.
 
-6. Return to Task Definition and confirm it uses this Role
+5. Verify that the Role has the necessary permissions to:
+
+- Pull Docker Images from Amazon ECR.
+- Write Container Logs to Amazon CloudWatch Logs.
+- Access Secrets from AWS Secrets Manager if the Task Definition uses Secrets.
+
+![alt text](/images/5-Workshop/5.4-Neon-Deployment/image058.png)
+
+6. For ECR access, the Role must have the corresponding permissions so that ECS/Fargate can authenticate and pull Images from the Repository.
+
+![alt text](/images/5-Workshop/5.4-Neon-Deployment/image060.png)
+
+7. Go back to **Amazon ECS → Task definitions**.
+
+8. Open the Backend Task Definition.
+
+9. Verify that the **Task execution role** is set to:
+
+```text
+NeonFoodmap-ECS-TaskExecution-Role
+```
+
+![alt text](/images/5-Workshop/5.4-Neon-Deployment/image061.png)
+
+10. Repeat the same verification for the Frontend Task Definition.
 
 ---
 
 ### Verification
 
-After completing the steps above, verify the configuration:
+After completing the 6 steps above, review the configuration before creating the ECS Service:
 
 | Component | Expected Result |
 |-----------|-----------------|
 | ECS Cluster | Created and in `ACTIVE` state |
-| Backend Task Definition | Created, CPU 256 and RAM 512 MiB |
-| Backend Image | Points to Backend Repository in ECR |
-| CloudWatch Logs | Has `/ecs/neonfoodmap-backend` |
+| Backend Task Definition | Created with CPU 256 and RAM 512 MiB |
+| Frontend Task Definition | Created with CPU 256 and RAM 512 MiB |
+| Backend Image | Points to the Backend Repository on ECR |
+| Frontend Image | Points to the Frontend Repository on ECR |
+| CloudWatch Logs | Has `/ecs/neonfoodmap-backend` and `/ecs/neonfoodmap-frontend` |
 | Environment Variables | Configured |
 | Secrets | Configured via Secrets Manager |
-| Task Execution Role | Assigned to Backend Task Definition |
-| Task Role | Assigned to Backend (S3 access) |
-| ECR Permission | Allows ECS to pull Image |
+| Task Execution Role | Assigned to both Backend and Frontend |
+| ECR Permission | Allows ECS to pull Images |
 
-After completing these configurations, the system is ready to create an **ECS Service** and deploy Tasks across Subnets in **AZ1 and AZ2**.
+Once all configurations above are complete, the system is ready to create the **ECS Service** and deploy Tasks across Subnets in **AZ1 and AZ2**.
 
 ![](/images/5-Workshop/5.4-Neon-Deployment/image039.png)
 ![](/images/5-Workshop/5.4-Neon-Deployment/image040.png)
 ![](/images/5-Workshop/5.4-Neon-Deployment/image041.png)
 ![](/images/5-Workshop/5.4-Neon-Deployment/image042.png)
+![alt text](/images/5-Workshop/5.4-Neon-Deployment/image062.png)
