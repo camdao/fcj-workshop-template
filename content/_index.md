@@ -27,7 +27,7 @@ chapter: false
 
 &emsp; **Internship Duration:** From 11/06/2026 to 31/08/2026
 
-![Your profile picture](/images/avatarcamdao.png)
+![Your profile picture](images/avatarcamdao.png)
 
 ### Report Content
 
