@@ -67,7 +67,7 @@ NeonFoodMap addresses these challenges through a modern cloud-native architectur
 
 ## 3. Architecture Overview
 
-![Overall Platform Architecture on AWS](images/platform_architecture.jpg)
+![Overall Platform Architecture on AWS](/images/platform_architecture.jpg)
 
 The system uses a **multi-tier architecture** in Amazon VPC across two Availability Zones in `ap-southeast-1`:
 

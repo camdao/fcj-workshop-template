@@ -445,7 +445,7 @@ The workshop provided substantial practical knowledge, helping me better underst
 
 
 ### Event Photos
-![Event Photo 1](images/photo_01.jpg)
+![Event Photo 1](/images/photo_01.jpg)
 
 
 ---

@@ -445,7 +445,7 @@ Workshop mang lại nhiều kiến thức thực tiễn, giúp tôi hiểu rõ h
 
 
 ### Một số hình ảnh khi tham gia sự kiện
-![Event Photo 1](images/photo_01.jpg)
+![Event Photo 1](/images/photo_01.jpg)
 
 
 ---

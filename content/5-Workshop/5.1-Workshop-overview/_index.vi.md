@@ -67,7 +67,7 @@ NeonFoodMap giải quyết các thách thức này thông qua kiến trúc cloud
 
 ## 3. Tổng quan kiến trúc
 
-![Kiến trúc tổng thể nền tảng trên AWS](images/platform_architecture.jpg)
+![Kiến trúc tổng thể nền tảng trên AWS](/images/platform_architecture.jpg)
 
 Hệ thống dùng **kiến trúc đa tầng** trong Amazon VPC trải trên hai Availability Zone tại `ap-southeast-1`:
 
